@@ -125,3 +125,11 @@ test('only copied examples warn about made-up sources immediately below the head
   assert.equal(toMarkdown({ ...report, isDemo: false }), normal);
   assert.equal(toMarkdown({ ...report, isDemo: true }), normal.replace('Original post:', `${note}\n\nOriginal post:`));
 });
+
+test('ignores navigation prompts without dropping claims about reader activity', () => {
+  const prompts = ['Read more at our site.', 'Follow us for updates.', 'Click here to subscribe.'];
+  const facts = ['Police follow new rules', 'Readers click 20 links a day', 'More people subscribe to the paper'];
+  const result = extractClaims([...prompts, ...facts].join('\n'));
+  assert.deepEqual(result.claims.map(claim => claim.text), facts);
+  assert.equal(result.skipped, 0);
+});

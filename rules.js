@@ -106,7 +106,9 @@
   const OPINION = /\b(?:I (?:think|feel|believe|like|love|hate|prefer|hope|wish)|in my (?:opinion|view)|should|beautiful|delicious|awesome|boring|ugly)\b/i;
   const HARD_SIGNS = ['number', 'vague-source', 'cause', 'date'];
 
-  const api = { RULES, OPINION, HARD_SIGNS };
+  const NAVIGATION = /^(?:read more (?:at|on) |follow us (?:for|on) |click here to )/i;
+
+  const api = { RULES, OPINION, HARD_SIGNS, NAVIGATION };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ClaimLensRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
