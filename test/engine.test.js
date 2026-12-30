@@ -44,6 +44,51 @@ test('skips questions, repeats and very short pieces', () => {
   assert.deepEqual(claims.map(claim => claim.text), ['The Earth is flat']);
 });
 
+test('keeps the first wording when only case or sentence endings differ', () => {
+  const { claims } = extractClaims('The bridge is closed. The bridge is closed! The bridge closed today. THE BRIDGE CLOSED TODAY.');
+  assert.deepEqual(claims.map(claim => claim.text), ['The bridge is closed', 'The bridge closed today']);
+});
+
+test('keeps different words and numbers distinct when skipping repeats', () => {
+  const { claims } = extractClaims('Fares rose 3.5%!! Fares rose 35%. Fares fell 3.5%. FARES ROSE 3.5%.');
+  assert.deepEqual(claims.map(claim => claim.text), ['Fares rose 3.5%!!', 'Fares rose 35%', 'Fares fell 3.5%']);
+});
+
+test('leaves @names, hashtags and links out of claims and search words', () => {
+  const claimsIn = text => extractClaims(text).claims.map(claim => claim.text);
+  const [post] = extractClaims('@user The bridge closed today https://t.co/abc').claims;
+  assert.equal(post.text, 'The bridge closed today');
+  assert.equal(post.query, 'bridge closed');
+  for (const text of [
+    '#breaking #news The bridge closed today',
+    'The bridge closed today #news @city_news.',
+    '@user: "The bridge closed today" #news https://t.co/abc',
+    'The bridge closed today (https://example.com/a_(b)).',
+    'The bridge https://example.com/a?b=c#d closed today. https://t.co/abc',
+    '"The bridge closed today #news."',
+    'The bridge closed today. #breaking #news #city'
+  ]) assert.deepEqual(claimsIn(text), ['The bridge closed today'], text);
+  assert.deepEqual(claimsIn('The bridge closed, https://example.com, on Monday'), ['The bridge closed, on Monday']);
+});
+
+// Each pair of brackets used to double the time, so 40 of them would never finish.
+test('reads a link with many brackets without hanging', () => {
+  const { claims } = extractClaims(`(https://a.com/${'()'.repeat(40)}x The bridge closed today.`);
+  assert.deepEqual(claims.map(claim => claim.text), ['The bridge closed today']);
+});
+
+test('keeps the word of a hashtag inside a sentence', () => {
+  const [claim] = extractClaims('The #vaccine was approved').claims;
+  assert.equal(claim.text, 'The vaccine was approved');
+  assert.equal(claim.query, 'vaccine approved');
+});
+
+test('leaves email addresses, numbers with # and names inside a sentence alone', () => {
+  for (const text of ['Email info@example.com for help', 'She is ranked #1', '#1 is the red team', 'Police said @user was arrested', 'He writes C# code', 'The main() function is slow', 'See example.com for more']) {
+    assert.deepEqual(extractClaims(text).claims.map(claim => claim.text), [text]);
+  }
+});
+
 test('marks opinions, unless the sentence also states something checkable', () => {
   const [opinion, mixed] = extractClaims('I think this movie is beautiful. I think rents rose 20% last year.').claims;
   assert.equal(opinion.opinion, true);

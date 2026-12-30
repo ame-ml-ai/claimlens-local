@@ -28,8 +28,17 @@ const CASES = {
     no: ['She studies law', 'The Earth is flat', 'He wrote a report on Monday']
   },
   cause: {
-    yes: ['Turmeric cures cancer', 'Phones cause headaches', 'Tea makes you live longer'],
-    no: ['The shop is in Paris', 'She works at the clinic']
+    yes: [
+      'Turmeric cures cancer', 'Phones cause headaches', 'Tea makes you live longer',
+      'Coffee is linked to cancer', 'Screen time is associated with poor sleep', 'Smoking is tied to heart disease',
+      'Delays ARE LINKED TO traffic', 'Rain was associated with lower turnout', 'Closures were tied to flooding',
+      'Noise may be linked to stress', 'Long commutes have been associated with fatigue'
+    ],
+    no: [
+      'The shop is in Paris', 'She works at the clinic',
+      'The page linked to the report', 'She tied the boat to the dock', 'They associated the song with summer',
+      'This linked to the report', 'The bundle is tied together'
+    ]
   },
   date: {
     yes: [
@@ -41,8 +50,18 @@ const CASES = {
     no: ['It affects 2 million people', 'You may win a prize', 'The soldiers march 20 miles', 'They march 10,000 steps']
   },
   absolute: {
-    yes: ['It is safe for everyone', 'Prices will never rise', 'All vaccines are tested', 'It is 100% safe'],
-    no: ['Some people are affected', 'It was fine after all', 'They were not there at all']
+    yes: [
+      'It is safe for everyone', 'Prices will never rise', 'All vaccines are tested', 'It is 100% safe',
+      'It is not safe, and everyone knows it', 'It is not safe and everyone knows it',
+      'It is not surprising that all vaccines are tested', 'It is not only safe for all adults',
+      'Not everyone agrees, but it never fails', 'Not all roads are open, but all bridges are'
+    ],
+    no: [
+      'Some people are affected', 'It was fine after all', 'They were not there at all',
+      'Not all vaccines are tested', 'Not everyone knows the timetable', 'Not every road is open',
+      'The vaccine was not tested on everyone', "It doesn't work for everybody", 'It hasn’t been tested on everyone',
+      'The shop cannot repair everything'
+    ]
   },
   'common-knowledge': {
     yes: [
@@ -61,12 +80,28 @@ const CASES = {
     no: ['The mountain is high', 'At least five people came', 'It cost more than 200 dollars']
   },
   recency: {
-    yes: ['The latest rules are strict', 'It was announced yesterday', 'A new study was published'],
-    no: ['It opened in 2019', 'She bought new shoes']
+    yes: [
+      'The latest rules are strict', 'It was announced yesterday', 'A new study was published',
+      'The war started on Monday', 'The library opened this Tuesday', 'It happened last Wednesday',
+      'The train arrives next Thursday', 'The shop closed last Friday', 'On Saturday the market opened',
+      'The bridge closed on SUNDAY'
+    ],
+    no: [
+      'It opened in 2019', 'She bought new shoes', 'The shop is closed on Mondays',
+      'The class meets every Friday', 'The shop closed on Monday, May 4', 'The bus runs on Sunday mornings'
+    ]
   },
   sensational: {
-    yes: ["You won't believe what the park found", 'YOU WON’T BELIEVE how the garden changed', 'You will not believe this discovery', 'The shocking truth about the old bridge', 'Doctors hate this simple trick'],
-    no: ['A shocked witness described the fire', 'The doctor was shocked by the result', 'Doctors hate delayed paperwork', 'The truth emerged during the hearing', "I won't believe the rumor without evidence"]
+    yes: [
+      "You won't believe what the park found", 'YOU WON’T BELIEVE how the garden changed', 'You will not believe this discovery',
+      'The shocking truth about the old bridge', 'Doctors hate this simple trick',
+      'This one trick melts fat', 'SHOCKING footage shows the truth', 'You need to see this'
+    ],
+    no: [
+      'A shocked witness described the fire', 'The doctor was shocked by the result', 'Doctors hate delayed paperwork',
+      'The truth emerged during the hearing', "I won't believe the rumor without evidence",
+      'The magician learned one trick', 'The loss was a shock to the town', 'You need to see a doctor'
+    ]
   },
   pressure: {
     yes: ['Share this with your family', 'Read it before it gets deleted', "They don't want you to know", 'They don’t want you to know'],

@@ -23,6 +23,10 @@
     '\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b'
   ].join('|'), 'gi');
 
+  // "Not all" and "not tested on everyone" admit exceptions. The "not" has to be close by and in the
+  // same part of the sentence, so "it is not safe, and everyone knows it" still counts as absolute.
+  const NOT_NEGATED = "(?<!(?:\\b(?:not|cannot)|n't) (?!(?:only|just)\\b)(?:(?!(?:and|but|or|so|as|because|that|what|if)\\b)\\w[\\w'-]* ){0,3})";
+
   const RULES = [
     {
       id: 'number', label: 'Specific number', weight: 3,
@@ -50,7 +54,11 @@
     {
       id: 'cause', label: 'Cause and effect', weight: 2,
       ask: 'Does the source show that one thing causes the other, or only that they happen together?',
-      patterns: [/\b(?:caus(?:es?|ed|ing)|leads? to|led to|results? in|resulted in|makes? (?:you|people|us|them)|prevent(?:s|ed)?|cure[sd]?|improve[sd]?|boost(?:s|ed)?|reduce[sd]?|increases|raises|lowers|triggers|kills|due to|because of|thanks to)\b/i]
+      patterns: [
+        /\b(?:caus(?:es?|ed|ing)|leads? to|led to|results? in|resulted in|makes? (?:you|people|us|them)|prevent(?:s|ed)?|cure[sd]?|improve[sd]?|boost(?:s|ed)?|reduce[sd]?|increases|raises|lowers|triggers|kills|due to|because of|thanks to)\b/i,
+        // Require a form of "be" so "the page linked to the report" stays unflagged.
+        /\b(?:is|are|was|were|be|been)\s+(?:(?:linked|tied)\s+to|associated\s+with)\b/i
+      ]
     },
     {
       id: 'date', label: 'Date', weight: 2,
@@ -61,8 +69,9 @@
       id: 'absolute', label: 'Absolute wording', weight: 2,
       ask: 'Are there exceptions? Does the source really cover every case?',
       patterns: [
-        /(?<!\b(?:after|at|over) )\ball\b(?! (?:right|over)\b)/i,
-        /\b(?:every|everyone|everybody|everything|always|never|nobody|no one|completely|totally|entirely|guaranteed?|the only|zero risk|risk-free|impossible)\b/i,
+        new RegExp(`${NOT_NEGATED}(?<!\\b(?:after|at|over) )\\ball\\b(?! (?:right|over)\\b)`, 'i'),
+        new RegExp(`${NOT_NEGATED}\\b(?:every|everyone|everybody|everything)\\b`, 'i'),
+        /\b(?:always|never|nobody|no one|completely|totally|entirely|guaranteed?|the only|zero risk|risk-free|impossible)\b/i,
         /\b100 ?(?:%|percent)/i
       ]
     },
@@ -88,12 +97,17 @@
     {
       id: 'recency', label: 'Vague timing', weight: 1,
       ask: 'When was this, exactly? Could it be old news?',
-      patterns: [/\b(?:latest|recent(?:ly)?|just (?:announced|released|confirmed|banned|approved)|today|yesterday|tonight|breaking|coming soon|(?:this|last|next) (?:week|month|year)|last night|new (?:study|studies|research|report|evidence|law|laws|rules?))\b/i]
+      patterns: [
+        /\b(?:latest|recent(?:ly)?|just (?:announced|released|confirmed|banned|approved)|today|yesterday|tonight|breaking|coming soon|(?:this|last|next) (?:week|month|year)|last night|new (?:study|studies|research|report|evidence|law|laws|rules?))\b/i,
+        // A date after the weekday anchors it. Plural days and times describe a regular schedule.
+        new RegExp(`\\b(?:on|last|this|next) (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\\b` +
+          `(?! (?:mornings|afternoons|evenings|nights)\\b|,? (?:${DATE.source}))`, 'i')
+      ]
     },
     {
       id: 'sensational', label: 'Sensational wording', weight: 1,
       ask: 'What facts and sources support this claim apart from the dramatic wording?',
-      patterns: [/\b(?:you (?:won't|will not) believe|the shocking truth|doctors hate this)\b/i]
+      patterns: [/\b(?:you (?:won't|will not) believe|the shocking truth|doctors hate this|this one trick|shocking (?:footage|video|new proof)|you need to see this)\b/i]
     },
     {
       id: 'pressure', label: 'Pressure to share', weight: 0,
